@@ -1,6 +1,6 @@
 name = "demandfour"
 version = "0.1.0"
-defaultTargets = ["Theorems"]
+defaultTargets = ["AllClaims"]
 
 [[require]]
 name = "mathlib"
@@ -35,4 +35,16 @@ roots = [
   "Lower4", "Lower5", "Mean", "Neighbors", "Packing", "Patch", "Plane", "PlaneDensity",
   "PolyData3", "PolyData4", "PolyData5", "Profile", "ProofTree", "Quadratic", "Small", "Sound",
   "Theorems", "TipBridge", "TipSearch", "Tips", "Search",
+]
+
+[[lean_lib]]
+name = "AllClaims"
+globs = ["AllClaims"]
+roots = [
+  "AllClaims", "CallData3", "CallData4", "CallData5", "CallTree",
+  "Capping", "Cycle", "GridFacts", "IntegerTable3", "IntegerTable4",
+  "IntegerTable5", "Marginals", "OctagonBounds", "OctagonData", "OrbitCheck",
+  "Periods", "PlaneCount", "PlaneSquare", "PolynomialLemma", "ResidueCheck",
+  "Residues", "Standard", "Strip", "Support", "Tiling",
+  "TipCensus", "TipLemma", "Survey",
 ]
