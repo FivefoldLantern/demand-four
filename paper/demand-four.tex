@@ -1,0 +1,590 @@
+% Build with pdfLaTeX twice. The finite certificates are embedded in verify.py.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,tikz}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Demand four on the square grid: exact broadcast densities and two counterexamples},
+ pdfsubject={The discrete counterexample is formalized in Lean 4. Human review pending.},
+ pdfauthor={},pdfcreator={},pdfproducer={},
+ pdfkeywords={broadcast domination, square grid, periodicity, Lean 4}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dd}{\delta}
+\newcommand{\norm}[1]{\lVert #1\rVert_1}
+\definecolor{tower}{HTML}{0E605D}
+\definecolor{amber}{HTML}{B0631C}
+\raggedbottom
+\begin{document}
+\title[Demand four on the square grid]{Demand four on the square grid:\\
+exact broadcast densities and two counterexamples}
+\author{Anonymous}
+\date{}
+\subjclass[2020]{Primary 05C69, Secondary 05C63}
+\keywords{Broadcast domination, square grid, periodic sets, computer-assisted proof}
+\thanks{AI-generated preprint. Human mathematical review and peer review are pending.
+The discrete counterexample has a Lean proof. The optimality argument also uses integer computation.}
+
+\begin{abstract}
+A tower of strength \(t\) supplies \(t\) units at its site and loses one
+unit per step until its signal reaches zero. We determine the least density
+of towers on the square grid that supply four units at every site.
+For \(t\ge4\) the answer is \(1/(2(t-2)^2+2)\). A tilted square lattice
+attains this density. For \(t\ge6\) we classify the doubly periodic
+minimizers. The lower bound uses three finite polynomial certificates
+and one local calculation independent of the strength. The construction
+alone yields counterexamples to both the discrete and the continuous
+stabilization conjectures of Herrman and van Hintum.
+\end{abstract}
+\maketitle
+
+\section{Statement and context}
+
+A tower at \(p\) contributes \(w_t(v,p)=(t-\norm{v-p})_+\) at \(v\),
+where \(z_+=\max\{z,0\}\). A set \(T\subseteq\Z^2\) is a
+\((t,r)\)-broadcast if \(\sum_{p\in T} w_t(v,p)\ge r\) for every
+\(v\in\Z^2\), including the tower sites. Each site can hold at most one
+tower. Write \(Q_n=[-n,n]^2\cap\Z^2\) and set
+\[
+ \overline\rho(T)=\limsup_{n\to\infty}\frac{|T\cap Q_n|}{(2n+1)^2},
+ \qquad
+ \dd(t,r)=\inf_{T\text{ a }(t,r)\text{-broadcast}}\overline\rho(T).
+\]
+Replacing limsup by liminf defines \(\underline\rho\).
+We take \(t,r\) to be positive integers unless we work in the plane.
+
+\begin{theorem}\label{th:main}
+Demand four is impossible at strength one. The other values are
+\[
+ \dd(2,4)=\tfrac23,\qquad\dd(3,4)=\tfrac29,\qquad
+ \dd(t,4)=\frac{1}{2(t-2)^2+2}\quad(t\ge4).
+\]
+Each value bounds the lower density of every feasible set from below
+and is attained by a doubly periodic set. For \(t\ge6\), every doubly
+periodic minimizer is a translate or a reflected translate of
+\[
+ L_a=\Z(a+1,a-1)+\Z(1-a,a+1),\qquad a=t-2.
+\]
+\end{theorem}
+
+\begin{theorem}\label{th:gaps}
+For every integer \(s\ge3\),
+\(\dd(s+1,4)<\dd(s,2)\).
+For a locally finite tower set in \(\R^2\), use the same signal rule at
+\emph{all} points and count towers per unit area by limsup in centered
+squares. Write \(\dd'\) for the infimum. For \(0<\gamma\le1\) and
+\(R=1-\gamma/2\),
+\[
+ \dd'(1,\gamma)<\lim_{\varepsilon\downarrow0}\dd'(R,\varepsilon)
+ =\frac{1}{2R^2}.
+\]
+\end{theorem}
+
+Theorem~\ref{th:gaps} contradicts Conjectures 8 and 11 in the published
+version of Herrman and van Hintum~\cite{HV}. The corresponding numbers
+in their arXiv version are 8 and 12. Section~\ref{sec:construction}
+proves both inequalities directly. Neither uses an optimality claim
+for demand four or a computer search.
+
+Drews, Harris and Randolph~\cite{DHR} determined the demand-two
+density and asked for the higher-demand values and for examples where
+no standard pattern is optimal (author version, Section 5, questions (2) and (3)).
+Their table of standard broadcasts already gives densities \(1/10\)
+and \(1/34\) at strengths four and six with demand four
+\cite[Table 1]{table}. At strength five their table gives \(1/18\),
+whereas allowing a lattice that skips alternate rows gives \(1/20\).
+We prove optimality among arbitrary sets. The distinction between
+an isolated failure of a proposed equality and failure for arbitrarily
+large strengths matters here. Previous counterexamples to the
+unrestricted shift rule~\cite{DHR,table} leave room for a threshold
+depending on demand.
+
+Our proof of the lower bounds adapts two methods used by
+Schubr~\cite[Sections 3 and 4]{Schubr} for demand three.
+For large strengths we count excess near a displaced copy of each
+tower. For the remaining strengths we use local polynomials whose
+quadratic parts cancel under translation. All coefficients and finite
+checks are supplied in \texttt{verify.py}.
+An appendix gives two separate constructions on the truncated square
+tiling, a different graph.
+
+\section{One construction and two strict inequalities}\label{sec:construction}
+
+\begin{lemma}\label{lem:cover}
+For real \(a\ge2\), the lattice \(L_a\) supplies at least four units
+at every point of the plane with strength \(a+2\). Its covolume is
+\(D=2a^2+2\).
+\end{lemma}
+\begin{proof}
+The two displayed generators are perpendicular and have squared
+length \(D\). In coordinates \(u=x+y,\ v=x-y\), the distance becomes
+the maximum of the two absolute coordinate differences. The generators
+become \(P=(2a,2)\) and \(Q=(2,-2a)\). Express a receiver in this basis
+and round its two coefficients to nearest integers. Translating the
+corresponding tower to the origin \(O\) leaves
+\(|u|,|v|\le a+1\). The lattice admits quarter turns, so we may take
+\(|v|\le u\le a+1\).
+
+If \(v\ge u-2a+2\), then \(|v-2|\le 2a-u\).
+The distances to \(O\) and \(P\) sum to at most \(2a\). Their signal
+is at least \(2(a+2)-2a=4\).
+
+Otherwise \(u\ge a-1\). The distances to \(O,P,Q,P+Q\) are bounded above, respectively, by
+\[
+ u,\qquad 2-v,\qquad 2a+v,\qquad 2a+2-u .
+\]
+Indeed \(2a-u\le2-v\), \(|u-2|\le2a-u\le2a+v\), and
+\(-1\le v-2+2a\le u\le 2a+2-u\).
+The sum is \(4a+4\). Truncating negative contributions to zero
+can only increase the total, which is at least \(4(a+2)-(4a+4)=4\).
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.30]
+\begin{scope}
+\draw[step=1,black!15,very thin] (-7,-5) grid (8,9);
+\filldraw[fill=tower!10,draw=tower,thick] (0,0)--(5,3)--(2,8)--(-3,5)--cycle;
+\foreach \x/\y in {0/0,5/3,2/8,-3/5,-5/-3,3/-5,8/-2}
+  \fill[tower] (\x,\y) circle (.21);
+\node[below right] at (0,0){\small $O$};
+\node[right] at (5,3){\small $(5,3)$};
+\node[left] at (-3,5){\small $(-3,5)$};
+\node at (1,4){\small $34$};
+\end{scope}
+\begin{scope}[shift={(22,5)}]
+\draw[step=1,black!15,very thin] (-3,-11) grid (12,3);
+\filldraw[fill=tower!10,draw=tower,thick] (0,0)--(8,2)--(10,-6)--(2,-8)--cycle;
+\draw[amber,densely dashed,thick] (3,-3)--(5,-5)--(5,-1)--cycle;
+\foreach \x/\y/\name in {0/0/O,8/2/P}
+  \fill[tower] (\x,\y) circle (.21) node[above left]{\small $\name$};
+\fill[tower] (2,-8) circle (.21) node[below]{\small $Q$};
+\fill[tower] (10,-6) circle (.21) node[below]{\small $P+Q$};
+\fill[amber] (4,-3) circle (.23) node[left]{\small $z$};
+\end{scope}
+\end{tikzpicture}
+\caption{Strength six. Left, a fundamental square of area 34 in
+the original grid. Right, its image in the maximum metric. The dashed
+triangle bounds the second case. At \(z=(4,-3)\) the four distances
+are \(4,5,5,6\), giving \(2+1+1+0=4\).}
+\label{fig:construction}
+\end{figure}
+
+The number of fundamental squares meeting the boundary of a box of
+side \(m\) is \(O_a(m)\). Thus the plane density is \(1/D\).
+For integral \(a\), the same count gives grid density \(1/D\), since
+\(L_a\subseteq\Z^2\). A direct discrete check also explains the
+formalization. Put \(K=a^2+1\). Every integer point is uniquely a
+lattice point plus \((k+b,k)\), where \(0\le k<K\) and \(b=0,1\).
+Indeed, divide \(x-y=2w+b\), then \(y-(a-1)w=Kj+k\).
+The lattice coefficients are \(i=w+aj\) and \(j\). If
+\(N(n)=|Q_n\cap L_a|\), these bounded offsets give
+\(DN(n)\le |Q_{n+K}|\) and \(|Q_n|\le DN(n+K)\).
+
+\begin{proof}[Proof of Theorem~\ref{th:gaps}]
+For the grid put \(a=s-1\). Capping the contribution from any tower
+at two preserves the condition for demand two. A strength-\(s\)
+tower then contributes the indicators of two diamonds of radii \(a\)
+and \(a-1\). A grid diamond \(B_j=\{x\in\Z^2:\norm{x}\le j\}\)
+has \(1+2j(j+1)\) sites, so the total is \(2(2a^2+1)\). Summing over
+\(Q_n\) counts only towers in \(Q_{n+a}\). Hence
+\(|Q_n|\le(2a^2+1)|T\cap Q_{n+a}|\), and Lemma~\ref{lem:cover} gives
+\[
+ \dd(s+1,4)\le\frac1{2a^2+2}<\frac1{2a^2+1}\le\dd(s,2).
+\]
+This weaker bound than the exact demand-two formula in~\cite{DHR}
+suffices for every \(s\ge3\).
+
+For the plane set \(a=4/\gamma-2\) and shrink all lengths and
+strengths by \(1/(a+2)\). Signal scales by the same factor.
+Lemma~\ref{lem:cover} gives
+\[
+ \dd'(1,\gamma)\le\frac{(a+2)^2}{2a^2+2}
+ =\frac{1}{2(R^2+\gamma^2/16)}<\frac1{2R^2}.
+\]
+Positive demand at strength \(R\) requires coverage by diamonds
+of radius \(R\), each of area \(2R^2\). A square of side \(m\)
+therefore needs at least \(m^2/(2R^2)\) towers in its concentric
+enlargement of side \(m+2R\). Conversely, for \(0<\varepsilon<R\)
+diamonds of radius \(R-\varepsilon\) tile the plane. Towers at their
+centers supply at least \(\varepsilon\) with density
+\(1/[2(R-\varepsilon)^2]\). Taking the limit proves the claim.
+\end{proof}
+
+The last expression printed in \cite[Conjecture 11]{HV} is
+\(1/(4R^2)\). The two generators used there for the covering
+have determinant of absolute value \(2(R-\varepsilon)^2\).
+The strict inequality above concerns the first equality of the
+conjecture even with the area factor corrected. We do not determine
+\(\dd'(1,\gamma)\) exactly.
+
+\section{Small strengths and local polynomials}\label{sec:small}
+
+At strength one a site receives at most one. At strength two each
+tower supplies a total of six, so summation over \(Q_n\) gives
+\(\underline\rho\ge 2/3\). Occupying the classes \(1,2\) of \(x+y\)
+modulo three gives reception four everywhere. At strength three,
+occupy the classes \(0,5\) of \(x+2y\) modulo nine. The nine
+receptions in residue order are \(4,4,4,4,4,4,4,6,4\). Thus the
+remaining task here is to prove the lower bounds for \(t=3,4,5\).
+
+\begin{lemma}\label{lem:poly}
+For the rows in Table~\ref{tab:cert}, put \(P=B_{t-1+h}\).
+There is a polynomial
+\[
+ F(X)=\sum_{i\in P} c_iX_i+\sum_{i<j} b_{ij}X_iX_j,
+ \qquad A=\sum_i c_i,
+\]
+with the indicated ratio \(A/q\) and positive integer \(q\), such that
+\(F(X)\ge q\) for every binary vector satisfying
+\begin{equation}\label{eq:local}
+ \sum_{i\in P} w_t(v,i)X_i\ge 4-\sum_{i\notin P}w_t(v,i)
+ \qquad(v\in P).
+\end{equation}
+For each displacement \(d\), the sum of \(b_{ij}\) over
+\(i<j\) with \(j-i=d\) is zero. Here \(<\) is lexicographic.
+\end{lemma}
+
+\begin{table}[ht]
+\caption{Integer certificates. Rows of the input describe symmetry
+orbits. The last column counts recursive calls, including pruned nodes.}
+\label{tab:cert}
+\centering\small
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+\(t\)&\(h\)&\(|P|\)&Constraints&\(A/q\)&Orbits&Terms&Offsets&Calls\\
+\midrule
+3&2&41&21&\(9/2\)&111&715&64&328,944\\
+4&3&85&25&10&193&1,365&104&852,555\\
+5&2&85&13&20&40&255&24&102,866\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Finite proof of Lemma~\ref{lem:poly}]
+The list \texttt{CERTIFICATES} in \texttt{verify.py} is part of this
+proof. Its entries give \(h,q\) and the coefficient rows. Each row
+places one integer on all distinct images of a singleton or unordered
+pair under coordinate swaps and independent sign changes. Unlisted
+terms have coefficient zero. The procedure \texttt{unfold} checks
+membership in \(P\), disjointness, the linear sum and the vanishing
+sum for each actual displacement. Rotated displacements remain separate
+in that check. It keeps precisely the positive right sides in
+\eqref{eq:local}.
+
+We give the details of the exhaustive check so the exclusions can be
+audited. Let \(S\) be the sites already selected and \(V\) the undecided
+sites. All other sites are forbidden. Write \(C=F(\ind_S)\), set
+\(b_{ji}=b_{ij}\) and \(b_{ii}=0\), and let \(g_i=c_i+\sum_{j\in S}b_{ij}\).
+At strengths four and five, direct summation gives
+\(c_i+\sum_j\min(0,b_{ij})\ge0\) for every \(i\). Thus all marginals
+are nonnegative. We stop if \(C\ge q\), and prohibit any \(i\) with
+\(C+g_i\ge q\) when searching for a violation.
+
+For strength three define
+\[
+ d_i=2g_i+\sum_{j\in V}\min(0,b_{ij}),\qquad
+ B=2C+\sum_{i\in V}\min(0,d_i).
+\]
+For every \(X\subseteq V\),
+\[
+ 2F(\ind_{S\cup X})\ge 2C+\sum_{i\in X}d_i\ge B .
+\]
+A negative pair inside \(X\) contributes twice. A negative pair with
+only one end in \(X\) can only decrease the bound. Stop if \(B\ge2q\).
+For a completion containing \(i\), the bound increases to at least
+\(B+\max(0,d_i)\), so we may prohibit \(i\) if this reaches \(2q\).
+
+Pick an unsatisfied constraint. If the remaining candidates cannot
+supply the deficit, the branch ends. Otherwise order its possible
+contributors and split by the \emph{first} one selected. Each child
+forbids the earlier contributors in this order. When all constraints
+hold, test \(C\ge q\) directly. In the nonmonotone case a violating
+extension must still include a site with \(d_i<0\), by the displayed
+bound. Split on those sites in the same way. Each branch reduces the
+number of undecided sites. The three integer traversals in
+\texttt{check\_certificate} terminate without a violation and give
+Table~\ref{tab:cert}.
+\end{proof}
+
+For a global broadcast, filling all sites outside \(P\) can only
+increase signal. The restriction to each translated patch therefore
+satisfies \eqref{eq:local}. Sum \(F\ge q\) over centers in \(Q_n\).
+Interior linear terms have coefficient \(A\) and interior pair terms
+cancel, since all occurrences of a given ordered displacement are
+translates. Only a boundary strip of fixed width can differ. Its
+contribution is \(O_t(n)\), including sites just outside \(Q_n\).
+Consequently
+\[
+ q|Q_n|\le A|T\cap Q_n|+O_t(n).
+\]
+Division and passage to liminf give \(2/9,1/10,1/20\), respectively.
+This proves Theorem~\ref{th:main} through strength five.
+
+\section{A uniform local calculation for all larger strengths}
+\label{sec:tip}
+
+Fix \(t=a+2\ge6\). Cap each individual signal at four. This preserves
+feasibility. Write \(e(v)\) for the capped total minus four and
+\(H(v)=\ind_{\{e(v)>0\}}\). The following calculation has the same
+size for every \(a\).
+
+\begin{lemma}\label{lem:tip}
+For every tower \(p\), at least four sites of \(p+(a,0)+B_3\)
+have positive excess. If there are exactly four and no two towers
+are adjacent, then for some \(s\in\{-1,1\}\) there are towers at
+\(p+U_s,p+V_s,p+U_s+V_s\), where
+\[
+ U_s=(a-1,s(a+1)),\qquad V_s=(a+1,-s(a-1)).
+\]
+\end{lemma}
+\begin{proof}
+Move the center of the patch to the origin. Write \([z]_l^h\) for
+clipping to the interval \([l,h]\). The anchor tower at \((-a,0)\)
+supplies \([2-x-|y|]_0^4\) at \((x,y)\in B_3\).
+A further tower at \((m,n)\) with some positive contribution has
+profile
+\[
+ i=[m]_{-3}^3,\qquad j=[n]_{-3}^3,\qquad
+ k=\min(7,t-|m|-|n|)\in\{-2,\ldots,7\}.
+\]
+The lower bound on \(k\) follows by the triangle inequality and
+integrality. Its contribution at every site of the patch is exactly
+\[
+ [k+|i|+|j|-|i-x|-|j-y|]_0^4 .
+\]
+Indeed \(|m|-|m-x|=|i|-|i-x|\) on this patch, and likewise in the
+other coordinate. When \(k=7\) the contribution is four everywhere.
+
+Suppose at most four sites have excess. Generate all triples in these
+ranges. If \(|i|,|j|<3\), discard triples with \(k+|i|+|j|<6\).
+Discard a zero profile and any profile producing more than four
+excess sites together with the anchor. This removes all triples with
+\(k=7\) and leaves 101 triples. At fixed \(t\), a triple with at least
+one of \(|i|,|j|\) below three determines the actual tower. The other
+absolute coordinate follows from \(k\), and the clipped coordinate
+gives its sign. Such a triple is usable once. Allow unlimited
+multiplicity when both absolute coordinates equal three. This rule
+and pooling the strengths may admit spurious configurations but
+exclude no actual one.
+
+Starting with the anchor, select the first site with total below four
+and branch over all permitted triples contributing there. Cap totals
+at five, pruning as soon as more than four sites reach five. Record
+the sorted multiset of triples to avoid repeated visits. Stop a branch
+when all sites reach four. Total deficit decreases at each step.
+Every actual broadcast with at most four excess sites has a path to a
+terminal subcollection, since a deficient site must still have an
+unused contributor. Additional towers cannot remove any forced
+tower or decrease the number of excess sites.
+
+The function \texttt{check\_tips} visits 1,163 multisets, of which
+14 reach demand everywhere. All 14 have four excess sites. In 12,
+for one sign \(s\), the triples \((-2,3s,-2)\) and \((-1,3s,-1)\)
+both occur. They reconstruct to the adjacent sites \((-2,st)\)
+and \((-1,st)\). Each remaining multiset contains
+\[
+ (-1,3s,0),\qquad (1,-3s,2),\qquad (3,2s,0).
+\]
+Their sites are \((-1,s(t-1)),(1,-s(t-3)),(a,2s)\).
+Adding \((a,0)\) yields the asserted displacements from \(p\).
+\end{proof}
+
+\section{Excess counting and equality}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:main}]
+For the lower bound it suffices to treat doubly periodic broadcasts.
+Indeed, restrict a broadcast to \(Q_n\), fill the inner boundary strip
+of width \(t\) with towers, and repeat the square periodically.
+The strip is covered by its own towers. Every other receiver keeps
+all its original contributors. This adds at most \(O_t(n)\) towers per
+copy, so any periodic lower bound passes to the original lower density.
+
+For a periodic broadcast take axis periods large enough that the local
+neighborhoods do not wrap onto themselves. Such periods exist because
+a full-rank subgroup of \(\Z^2\) has finite index. Let a period cell
+contain \(M\) sites and \(N\) towers. In sums over this cell, a tower's
+capped signal has total mass
+\[
+ K=\sum_{j=a-2}^{a+1}|B_j|=8a^2+12=4D+4 .
+\]
+These four diamonds are the four superlevel sets of its contribution.
+Thus \(\sum_v e(v)=KN-4M\).
+
+The patches in Lemma~\ref{lem:tip} can overlap. Let \(b=(a,0)\) and
+let \(W(y)\) count the towers in \(y+B_3\). Each supplies at least
+three units at \(y\), so \(3W(y)\le 4+e(y)\). Integrality gives
+\(W(y)\le1\) for \(e(y)\le1\), and \(W(y)\le e(y)\) for \(e(y)\ge2\).
+Exactly \(W(v-b)\) patches contain \(v\). Hence
+\begin{align}
+ 4N &\le \sum_v H(v)W(v-b) \notag\\
+    &\le \sum_v \bigl(H(v)+(e(v-b)-1)_+\bigr)
+     = \sum_v e(v). \label{eq:charge}
+\end{align}
+The last equality uses translation in the period cell. The charge
+at an excess site accounts for its first occurrence. Further
+occurrences use excess above one at the shifted site. Substitution gives
+\(4M+4N\le (4D+4)N\), and hence \(N/M\ge1/D\).
+
+At equality every patch in the lemma has precisely four excess sites.
+If \(e(y)\ge3\), then \(W(y)\le(4+e(y))/3<e(y)\), making
+\eqref{eq:charge} strict at \(v=y+b\), even when \(H(v)=0\).
+Thus \(e\le2\). Two towers at distance at most four would have
+a common site within distance two of both, giving capped signal
+at least eight there. Consequently distinct towers are at least five
+steps apart.
+
+Apply the same argument after each quarter turn. Around a fixed tower
+the eastern patch forces one neighbor in each eastern quadrant. The
+northern patch forces one in each northern quadrant, and so on.
+The two possible northeastern sites have displacements
+\((a-1,a+1)\) and \((a+1,a-1)\), at distance four from one another.
+The eastern and northern prescriptions must therefore agree. Rotating
+this observation shows that the four neighbors are
+\(\pm U_s,\pm V_s\) for a single sign, since rotating either pair
+by a quarter turn preserves its four signed vectors.
+
+At each such neighbor the original tower fixes the choice of sign
+by the same separation argument in the reverse quadrant. Induction
+along the two generators now forces the entire lattice coset.
+Its index is \(D\), and it admits common periods with the given
+broadcast. Even one additional site increases the density in a common
+period cell. Thus the set equals this coset. The two signs give
+\(L_a\) and its reflection.
+\end{proof}
+
+\begin{proposition}
+Among feasible strengths for demand four, a standard pattern is
+optimal exactly for even \(t\ge4\).
+\end{proposition}
+\begin{proof}
+A standard pattern \(\{(dx+ey,y):x,y\in\Z\}\), with \(d>0\), has
+density \(1/d\) and meets every horizontal row. At strengths two and
+three the optima are not reciprocals of integers. At five an optimum
+would have \(d=20\). For slope \(e\) and receiver class \(h=x-ey\bmod 20\),
+sum \(5-|i|-|j|\) over \((i,j)\in B_4\) with
+\(h+i-ej\equiv0\pmod{20}\). The minimum over \(h\) is below four
+for each \(0\le e<20\), as checked in \texttt{check\_examples}.
+
+For odd \(t\ge7\) both coordinates of both generators are even,
+so every doubly periodic minimizer misses alternate rows.
+For even \(t\ge4\), \(\gcd(a-1,a+1)=1\). A vector \((e,1)\) therefore
+belongs to \(L_a\). Together with a shortest positive horizontal
+vector it generates \(L_a\), and the determinant makes that vector
+\((D,0)\).
+\end{proof}
+
+The classification concerns doubly periodic sets. Arbitrary optimal
+sets can, for example, acquire a finite number of extra towers
+without changing density.
+
+\appendix
+\section{Two upper bounds on the truncated square tiling}
+\label{app:tiling}
+The graph of Cervantes and Harris~\cite{CH} has four sites per small
+square. Label these \(N,E,S,W\) cyclically, join consecutive sites,
+and join each site to the opposite site of the neighboring square
+in the named direction. Here distance counts graph edges.
+
+For a square at \((x,y)\) read digit \(x+zy\bmod m\), starting at
+zero, in the corresponding hexadecimal word. The four bits with
+values \(1,2,4,8\) mark towers at \(N,E,S,W\), respectively.
+\begin{center}
+\small
+\begin{tabular}{@{}crrl@{}}
+\toprule
+\((t,r)\)&\(m\)&\(z\)&Word\\
+\midrule
+\((3,3)\)&31&5&\texttt{414144840a22441188a0121141410a0}\\
+\((4,3)\)&27&4&\texttt{010080401108001020040408201}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Translations in the kernel of \(x+zy\bmod m\) preserve the labels
+and the tower set. It suffices to inspect \(4m\) receiver classes.
+Run breadth-first search through distance \(t-1\) in the infinite graph,
+reducing only the tower lookup modulo \(m\). This counts distinct
+contributors even when they are translates. The function
+\texttt{check\_octagons} gives the following raw reception counts.
+\begin{center}
+\begin{tabular}{@{}ccccccr@{}}
+\toprule
+\((t,r)\)&Towers/sites&3&4&5&6&Density\\
+\midrule
+\((3,3)\)&30/124&78&44&2&0&\(15/62\)\\
+\((4,3)\)&13/108&46&46&15&1&\(13/108\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus \(15/62<11/45\) improves on the construction in
+\cite[Theorem 14]{Bakh}, and \(13/108<1/8\) improves on pattern B
+of~\cite{FL}. We claim only upper bounds on this graph.
+
+\section{Proof files and scope of verification}
+
+\texttt{formal/Lattice.lean} uses Lean 4.33.0 and a pinned mathlib.
+The definition \texttt{DemandFour.Broadcast} requires a finite set of
+contributors at each site. This is equivalent to the grid definition
+because positive signal has finite range. The infimum of the upper
+densities is \texttt{upperDelta}. The theorem \texttt{upper\_gap}
+proves the first inequality of Theorem~\ref{th:gaps} for every integer
+\(s\ge3\), and \texttt{refutation\_limsup} negates the quantified
+stabilization statement. The file also treats liminf and ordinary
+density. The plane covering and the strict scalar inequality are
+formalized in \texttt{cover} and \texttt{continuous\_gap}. The plane
+area limit is proved here on paper.
+
+Theorem~\ref{th:main} combines the mathematical reductions in the text
+with the exact integer checks in \texttt{verify.py}. Those checks, the
+classification argument, and Appendix~\ref{app:tiling} are outside the
+Lean proof. The checker uses Python 3.10 or later and its standard
+library. Run \texttt{python -I -B -X utf8 verify.py} from the repository
+root. No numerical optimizer is required.
+
+\begin{thebibliography}{10}
+\bibitem{FL} Anonymous,
+\emph{The \((4,4)\) broadcast density of the truncated square tiling},
+\href{https://fivefoldlantern.github.io/papers/broadcast-density/}{Fivefold Lantern preprint} (2026).
+
+\bibitem{Bakh} T.~Bakhodirkhodzhaev,
+\emph{Exact densities and domination numbers on grid graphs},
+Zenodo, v3.0.3 (2026).
+\href{https://doi.org/10.5281/zenodo.25299598}{doi:10.5281/zenodo.25299598}.
+
+\bibitem{CH} J.~Cervantes and P.~E.~Harris,
+\emph{\((t,r)\) broadcast domination numbers and densities of the truncated square tiling graph},
+Res. Math. Sci. \textbf{13} (2026), no.~2, Paper No.~36.
+\href{https://doi.org/10.1007/s40687-026-00623-0}{doi:10.1007/s40687-026-00623-0}.
+
+\bibitem{table} B.~F.~Drews, P.~E.~Harris and T.~W.~Randolph,
+\emph{Computing upper bounds for optimal density of \((t,r)\) broadcasts on the infinite grid},
+\href{https://arxiv.org/abs/1712.00150}{arXiv:1712.00150} (2017).
+
+\bibitem{DHR} B.~F.~Drews, P.~E.~Harris and T.~W.~Randolph,
+\emph{Optimal \((t,r)\) broadcasts on the infinite grid},
+Discrete Appl. Math. \textbf{255} (2019), 183--197.
+\href{https://doi.org/10.1016/j.dam.2018.08.009}{doi:10.1016/j.dam.2018.08.009}.
+Author version,
+\href{https://arxiv.org/abs/1711.11116}{arXiv:1711.11116} (2017).
+
+\bibitem{HV} R.~Herrman and P.~van Hintum,
+\emph{The \((t,r)\) broadcast domination number of some regular graphs},
+Discrete Appl. Math. \textbf{289} (2021), 270--280.
+\href{https://doi.org/10.1016/j.dam.2020.11.014}{doi:10.1016/j.dam.2020.11.014}.
+Author version, \emph{\((t,r)\) broadcast domination in the infinite grid},
+\href{https://arxiv.org/abs/1912.11560}{arXiv:1912.11560} (2019).
+
+\bibitem{Schubr} S.~Schubr,
+\emph{Exact densities and rigidity for demand-three broadcasts on the square grid},
+\href{https://research.luminaryoddities.org/LO-2026-0790/v/1/read}{Luminary Research Archive, LO-2026-0790},
+edition 1 (2026).
+\end{thebibliography}
+\end{document}

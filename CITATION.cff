@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: Please cite the preprint. Include the commit when referring to proof files or programs.
+title: 'Demand four on the square grid: exact broadcast densities and two counterexamples'
+type: software
+authors:
+- name: Anonymous
+repository-code: https://github.com/FivefoldLantern/demand-four
+url: https://fivefoldlantern.github.io/papers/demand-four/
+abstract: A tower supplies its full strength at its site and loses one unit per step until its
+  signal reaches zero. How sparse can the towers be if every site must receive four units? The
+  least density is 2/3 at strength two, 2/9 at strength three and 1 / (2(t − 2)² + 2) at every
+  strength t ≥ 4. For t ≥ 6 we also classify all doubly periodic minimizers. A single tilted square
+  lattice yields counterexamples to two conjectures of Herrman and van Hintum, one on the grid
+  and one in the plane.
+keywords:
+- broadcast domination
+- square grid
+- periodic sets
+- computer-assisted proof
+- Lean 4
+preferred-citation:
+  type: unpublished
+  title: 'Demand four on the square grid: exact broadcast densities and two counterexamples'
+  authors:
+  - name: Anonymous
+  year: 2026
+  url: https://fivefoldlantern.github.io/papers/demand-four/
+  notes: AI-generated preprint. Human review pending.
