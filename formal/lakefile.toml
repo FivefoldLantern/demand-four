@@ -1,6 +1,6 @@
 name = "demandfour"
 version = "0.1.0"
-defaultTargets = ["Lattice"]
+defaultTargets = ["Theorems"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +9,30 @@ rev = "db584cd6d46c92f209a44c0f1c829460d327499d"
 
 [[lean_lib]]
 name = "Lattice"
+
+[[lean_lib]]
+name = "Theorems"
+globs = ["Theorems"]
+roots = [
+  "Balance", "Bound", "Charge", "Checked3", "Checked3Part0", "Checked3Part1", "Checked3Part10",
+  "Checked3Part11", "Checked3Part12", "Checked3Part2", "Checked3Part3", "Checked3Part4",
+  "Checked3Part5", "Checked3Part6", "Checked3Part7", "Checked3Part8", "Checked3Part9",
+  "Checked4", "Checked4Part0", "Checked4Part1", "Checked4Part10", "Checked4Part11",
+  "Checked4Part12", "Checked4Part13", "Checked4Part14", "Checked4Part15", "Checked4Part16",
+  "Checked4Part17", "Checked4Part18", "Checked4Part19", "Checked4Part2", "Checked4Part20",
+  "Checked4Part21", "Checked4Part22", "Checked4Part23", "Checked4Part24", "Checked4Part25",
+  "Checked4Part26", "Checked4Part27", "Checked4Part28", "Checked4Part29", "Checked4Part3",
+  "Checked4Part30", "Checked4Part31", "Checked4Part32", "Checked4Part33", "Checked4Part34",
+  "Checked4Part35", "Checked4Part36", "Checked4Part37", "Checked4Part38", "Checked4Part39",
+  "Checked4Part4", "Checked4Part40", "Checked4Part41", "Checked4Part42", "Checked4Part43",
+  "Checked4Part44", "Checked4Part45", "Checked4Part46", "Checked4Part47", "Checked4Part48",
+  "Checked4Part49", "Checked4Part5", "Checked4Part6", "Checked4Part7", "Checked4Part8",
+  "Checked4Part9", "Checked5", "Checked5Part0", "Checked5Part1", "Checked5Part10",
+  "Checked5Part11", "Checked5Part12", "Checked5Part13", "Checked5Part14", "Checked5Part15",
+  "Checked5Part2", "Checked5Part3", "Checked5Part4", "Checked5Part5", "Checked5Part6",
+  "Checked5Part7", "Checked5Part8", "Checked5Part9", "Classification", "Conclusions", "Digits",
+  "Encoding", "Engine", "Equality", "Facts", "Facts3", "Facts4", "Facts5", "Global", "Lower3",
+  "Lower4", "Lower5", "Mean", "Neighbors", "Packing", "Patch", "Plane", "PlaneDensity",
+  "PolyData3", "PolyData4", "PolyData5", "Profile", "ProofTree", "Quadratic", "Small", "Sound",
+  "Theorems", "TipBridge", "TipSearch", "Tips", "Search",
+]
